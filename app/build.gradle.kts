@@ -7,6 +7,18 @@ plugins {
     kotlin("plugin.compose") version "2.4.0"
 }
 
+fun androidVersionCode(version: String): Int {
+    val parts = version.split('.')
+    require(parts.size == 3 && parts.all { it.matches(Regex("0|[1-9][0-9]*")) }) {
+        "Expected a numeric major.minor.patch version, got $version"
+    }
+    val (major, minor, patch) = parts.map { it.toInt() }
+    require(minor in 0..999 && patch in 0..999) { "Minor and patch must fit three digits" }
+    val code = major * 1_000_000L + minor * 1_000L + patch
+    require(code in 1L..2_100_000_000L) { "Invalid Android version code for $version" }
+    return code.toInt()
+}
+
 android {
     compileSdk = 37
 
@@ -15,8 +27,8 @@ android {
         applicationId = "helium314.keyboard"
         minSdk = 21
         targetSdk = 37
-        versionCode = 4220
-        versionName = "4.2.19"
+        versionName = "4.2.20"
+        versionCode = androidVersionCode(requireNotNull(versionName))
         ndk {
             abiFilters.clear()
             abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64"))
