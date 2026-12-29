@@ -15,3 +15,6 @@
 
 # Registered by name in the extracted swipe engine.
 -keep class com.google.android.keyboard.client.delight5.** { *; }
+
+# Delight5 registers this complete method table by class name.
+-keep class com.google.android.keyboard.client.delight5.** { *; }

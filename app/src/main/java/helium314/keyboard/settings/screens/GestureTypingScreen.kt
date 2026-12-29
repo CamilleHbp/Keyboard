@@ -2,6 +2,8 @@
 package helium314.keyboard.settings.screens
 
 import android.content.Context
+import helium314.keyboard.latin.gesture.GlidePack
+import helium314.keyboard.settings.preferences.GoogleGlidePreference
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -37,6 +39,7 @@ fun GestureTypingScreen(
     val gestureFloatingPreviewEnabled = prefs.getBoolean(Settings.PREF_GESTURE_FLOATING_PREVIEW_TEXT, Defaults.PREF_GESTURE_FLOATING_PREVIEW_TEXT)
     val gestureEnabled = prefs.getBoolean(Settings.PREF_GESTURE_INPUT, Defaults.PREF_GESTURE_INPUT)
     val items = listOf(
+        if (GlidePack.supportedDevice) GOOGLE_GLIDE_PACK else null,
         Settings.PREF_GESTURE_INPUT,
         if (gestureEnabled)
             Settings.PREF_GESTURE_PREVIEW_TRAIL else null,
@@ -59,7 +62,12 @@ fun GestureTypingScreen(
     )
 }
 
-fun createGestureTypingSettings(context: Context) = listOf(
+private const val GOOGLE_GLIDE_PACK = "google_glide_pack"
+
+fun createGestureTypingSettings(context: Context) = listOfNotNull(
+    if (GlidePack.supportedDevice) Setting(context, GOOGLE_GLIDE_PACK, R.string.google_glide) {
+        GoogleGlidePreference(it)
+    } else null,
     Setting(context, Settings.PREF_GESTURE_INPUT, R.string.gesture_input, R.string.gesture_input_summary) {
         SwitchPreference(it, Defaults.PREF_GESTURE_INPUT)
     },

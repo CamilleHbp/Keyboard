@@ -5,6 +5,7 @@ import com.android.inputmethod.latin.BinaryDictionary
 import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.latin.common.ComposedData
 import helium314.keyboard.latin.dictionary.Dictionary
+import helium314.keyboard.latin.utils.JniUtils
 import helium314.keyboard.latin.utils.Log
 import java.io.File
 import java.util.Locale
@@ -52,17 +53,23 @@ class NativeSwipe {
 
     fun suggest(context: Context, languages: List<String>, keyboard: Keyboard, data: ComposedData,
                 blockOffensive: Boolean, isFinal: Boolean): List<String>? {
-        if (!data.mIsBatchMode || languages.isEmpty() || languages.any { it != "en" && it != "fr" }) return null
+        if (!data.mIsBatchMode) return null
+        val supported = languages.filter { it == "en" || it == "fr" }
+        if (supported.isEmpty() || (supported.size != languages.size && JniUtils.sHaveGestureLib)) return null
         val unit = keyboard.mMostCommonKeyWidth.toFloat()
         if (unit <= 0f) return null
         val pointers = data.mInputPointers
         if (pointers.pointerSize < 2 || (1 until pointers.pointerSize).any { pointers.pointerIds[it] != pointers.pointerIds[0] }) return null
-        prepare(context,languages)
-        val loads = synchronized(Companion) { languages.map { dictionaries.getValue(it) } }
+        val loads = synchronized(Companion) {
+            prepare(context, supported)
+            supported.map { dictionaries.getValue(it) }
+        }
         if (!isFinal && loads.any { !it.isDone }) return emptyList()
         val words = try { loads.map { it.get() } } catch (e: java.util.concurrent.ExecutionException) {
             Log.w("SwipeDecoder","Could not load keyboard dictionaries",e)
-            synchronized(Companion) { languages.forEach { dictionaries.remove(it) } }
+            synchronized(Companion) { supported.zip(loads).forEach { (language, load) ->
+                if (dictionaries[language] === load) dictionaries.remove(language)
+            } }
             return null
         }
         val layout = mutableMapOf<Char,SwipePoint>()

@@ -196,7 +196,7 @@ public final class GestureStrokeRecognitionPoints {
         mAfterFastTyping = false;
     }
 
-    private void appendPoint(final int x, final int y, final int time) {
+    void appendPoint(final int x, final int y, final int time) {
         final int lastIndex = getLength() - 1;
         // The point that is created by {@link duplicateLastPointWith(int)} may have later event
         // time than the next {@link MotionEvent}. To maintain the monotonicity of the event time,

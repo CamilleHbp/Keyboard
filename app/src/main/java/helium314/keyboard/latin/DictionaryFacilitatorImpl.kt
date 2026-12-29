@@ -12,6 +12,10 @@ import android.util.LruCache
 import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.keyboard.emoji.SupportedEmojis
 import helium314.keyboard.latin.DictionaryFacilitator.DictionaryInitializationListener
+import helium314.keyboard.latin.gesture.GlideCandidate
+import helium314.keyboard.latin.gesture.GoogleGlide
+import helium314.keyboard.latin.gesture.GlidePack
+import helium314.keyboard.latin.utils.JniUtils
 import helium314.keyboard.latin.NgramContext.WordInfo
 import helium314.keyboard.latin.SuggestedWords.SuggestedWordInfo
 import helium314.keyboard.latin.common.ComposedData
@@ -141,7 +145,8 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
 
         val locales = getUsedLocales(newLocale, context)
         appContext = context.applicationContext
-        helium314.keyboard.latin.gesture.NativeSwipe.prepare(context, locales.map { it.language }.distinct())
+        if (!GlidePack.installed(context) && !JniUtils.sHaveGestureLib)
+            helium314.keyboard.latin.gesture.NativeSwipe.prepare(context, locales.map { it.language }.distinct())
 
         val subDictTypesToUse = listOfNotNull(
             Dictionary.TYPE_USER,
@@ -492,17 +497,23 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
     ): SuggestionResults {
         if (composedData.mIsBatchMode) {
             val context = appContext
-            val words = context?.let { nativeSwipe.suggest(it,
-                dictionaryGroups.map { group -> group.locale.language }.distinct(),
-                keyboard, composedData, settingsValuesForSuggestion.mBlockPotentiallyOffensive,
-                inputStyle == SuggestedWords.INPUT_STYLE_TAIL_BATCH) }
+            val languages = dictionaryGroups.map { it.locale.language }.distinct()
+            val final = inputStyle == SuggestedWords.INPUT_STYLE_TAIL_BATCH
+            val blockOffensive = settingsValuesForSuggestion.mBlockPotentiallyOffensive
+            val words = context?.let {
+                GoogleGlide.suggest(it, languages, keyboard, composedData.mInputPointers, ngramContext,
+                    blockOffensive, final) ?: if (JniUtils.sHaveGestureLib) null
+                    else nativeSwipe.suggest(it, languages, keyboard, composedData, blockOffensive, final)
+                        ?.map { word -> GlideCandidate(word, null) }
+            }
             if (words != null) {
                 val result = SuggestionResults(SuggestedWords.MAX_SUGGESTIONS,
                     ngramContext.isBeginningOfSentenceContext, false)
-                val source = dictionaryGroups.first().getDict(Dictionary.TYPE_MAIN)
-                    ?: Dictionary.DICTIONARY_HARDCODED
-                words.filterNot { isBlacklisted(it) }.forEachIndexed { index, word ->
-                    result.add(SuggestedWordInfo(word, "", 1_000_000 - index,
+                words.filterNot { isBlacklisted(it.word) }.forEachIndexed { index, candidate ->
+                    val group = dictionaryGroups.firstOrNull { it.locale.language == candidate.language }
+                        ?: dictionaryGroups.first()
+                    val source = group.getDict(Dictionary.TYPE_MAIN) ?: Dictionary.DICTIONARY_HARDCODED
+                    result.add(SuggestedWordInfo(candidate.word, "", 1_000_000 - index,
                         SuggestedWordInfo.KIND_CORRECTION, source,
                         SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE))
                 }

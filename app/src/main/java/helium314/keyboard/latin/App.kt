@@ -38,6 +38,14 @@ class App : Application() {
             )
         }
 
+        scope.launch(Dispatchers.IO) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+                getSystemService(android.os.UserManager::class.java).isUserUnlocked &&
+                helium314.keyboard.latin.gesture.GlidePack.needsDownloadAfterUpgrade(this@App)) {
+                helium314.keyboard.settings.preferences.PackDownload.start(this@App)
+            }
+        }
+
         RichInputMethodManager.init(this)
         checkVersionUpgrade(this)
         if (BuildConfig.DEBUG) // do this on every debug apk start because we may work on adding a new toolbar key

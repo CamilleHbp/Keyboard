@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="google_glide">Google glide typing</string>
+    <string name="google_glide_get">Download the English and French pack for this version of Keyboard.</string>
+    <string name="google_glide_check">Ready to use. Tap to open About and check for Keyboard updates.</string>
+    <string name="google_glide_version">Gboard %1$s · English and French</string>
+    <string name="google_glide_checking">Reading the Keyboard pack version…</string>
+    <string name="google_glide_downloading">Getting the Google decoder…</string>
+    <string name="google_glide_english">Downloading the English dictionary…</string>
+    <string name="google_glide_french">Downloading the French dictionary…</string>
+    <string name="google_glide_error">Couldn’t update the glide pack. Tap to retry.</string>
+</resources>

@@ -1,0 +1,28 @@
+{
+  "packs": [
+    {
+      "bridge": 1,
+      "abi": "arm64-v8a",
+      "minSdk": 26,
+      "version": "18.6.10.1002251336",
+      "code": 176072158,
+      "modelVersion": 2026080409,
+      "library": {
+        "size": 33995120,
+        "sha256": "fd45696e791c9bca92945a9ad6d3af82b6b690c30913549b5324343660af6302"
+      },
+      "models": {
+        "en": {
+          "size": 9264824,
+          "sha256": "840cb55e692e142e704299a4cc8f51ea70673e1e7d0c187baa32389fa985df97",
+          "url": "https://www.gstatic.com/android/keyboard/dictionarypack/prod/en-us_d3_2026080409_917a9b669a53ae0cmain.dict"
+        },
+        "fr": {
+          "size": 22180316,
+          "sha256": "a2b9b60ab8a5a5bc690aeaab44b1e742d689dff4f3aa6eba582762b9ea98db6b",
+          "url": "https://www.gstatic.com/android/keyboard/dictionarypack/prod/fr-fr_d3_2026080409_dc293fe6550854b1main.dict"
+        }
+      }
+    }
+  ]
+}

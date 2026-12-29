@@ -157,9 +157,10 @@ public class BatchInputArbiter {
      *     <code>listener</code> will be called when the batch input has started successfully.
      * @return true if the batch input has ended successfully.
      */
-    public boolean mayEndBatchInput(final long upEventTime, final int activePointerCount,
+    public boolean mayEndBatchInput(final int x, final int y, final long upEventTime, final int activePointerCount,
             final BatchInputArbiterListener listener) {
         synchronized (sAggregatedPointers) {
+            mRecognitionPoints.appendPoint(x, y, getElapsedTimeSinceFirstDown(upEventTime));
             mRecognitionPoints.appendAllBatchPoints(sAggregatedPointers);
             if (activePointerCount == 1) {
                 listener.onEndBatchInput(sAggregatedPointers, upEventTime);

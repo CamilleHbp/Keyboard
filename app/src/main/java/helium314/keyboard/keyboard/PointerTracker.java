@@ -1147,7 +1147,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
                 callListenerOnRelease(currentKey, currentKey.getCode(), true);
             }
             if (mBatchInputArbiter.mayEndBatchInput(
-                    eventTime, getActivePointerTrackerCount(), this)) {
+                    x, y, eventTime, getActivePointerTrackerCount(), this)) {
                 sInGesture = false;
             }
             showGestureTrail();

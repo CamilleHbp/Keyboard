@@ -1,0 +1,25 @@
+{
+  "bridge": 1,
+  "packageFormat": "APK",
+  "abi": "arm64-v8a",
+  "minSdk": 26,
+  "version": "18.8.4.1022711984",
+  "code": 176125094,
+  "modelVersion": 2026080409,
+  "library": {
+    "size": 34166576,
+    "sha256": "ca46bd926df32b9d3d26225996d155cd45b3d798c8742d69137ab8097a5ad090"
+  },
+  "models": {
+    "en": {
+      "size": 9264824,
+      "sha256": "840cb55e692e142e704299a4cc8f51ea70673e1e7d0c187baa32389fa985df97",
+      "url": "https://www.gstatic.com/android/keyboard/dictionarypack/prod/en-us_d3_2026080409_917a9b669a53ae0cmain.dict"
+    },
+    "fr": {
+      "size": 22180316,
+      "sha256": "a2b9b60ab8a5a5bc690aeaab44b1e742d689dff4f3aa6eba582762b9ea98db6b",
+      "url": "https://www.gstatic.com/android/keyboard/dictionarypack/prod/fr-fr_d3_2026080409_dc293fe6550854b1main.dict"
+    }
+  }
+}

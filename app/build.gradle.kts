@@ -15,8 +15,8 @@ android {
         applicationId = "helium314.keyboard"
         minSdk = 21
         targetSdk = 37
-        versionCode = 4214
-        versionName = "4.2.13"
+        versionCode = 4220
+        versionName = "4.2.19"
         ndk {
             abiFilters.clear()
             abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64"))
@@ -132,7 +132,9 @@ android {
 }
 
 dependencies {
-    implementation(files("libs/camille-updater-1.0.5.aar"))
+    implementation("com.google.protobuf:protobuf-javalite:3.22.3")
+    implementation("org.tukaani:xz:1.10")
+    implementation(files("libs/camille-updater-1.0.7.aar"))
     // androidx
     implementation("androidx.core:core-ktx:1.17.0") // 1.18.0 requires minSdk 23
     implementation("androidx.recyclerview:recyclerview:1.4.0")
